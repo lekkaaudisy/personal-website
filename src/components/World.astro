@@ -220,8 +220,11 @@ const clouds = [
 
 <!-- HUD: decorative read-outs; the page content carries the real information. -->
 <div class="hud" aria-hidden="true">
-  <p class="objective" data-objective><b>Objective</b> <span data-objective-t>Scroll to start driving.</span></p>
-  <div class="loc" data-loc><span class="loc-k" data-loc-k></span><span class="loc-n" data-loc-n></span></div>
+  <div class="loc" data-loc>
+    <span class="loc-k" data-loc-k></span>
+    <span class="loc-n" data-loc-n></span>
+    <span class="loc-o" data-objective><b>Objective</b> <span data-objective-t></span></span>
+  </div>
   <div class="radar">
     <svg viewBox="0 0 200 200" class="map">
       <defs><clipPath id="radar-clip"><circle cx="100" cy="100" r="96" /></clipPath></defs>
@@ -391,7 +394,7 @@ const clouds = [
   const locN = document.querySelector<HTMLElement>('[data-loc-n]');
   const obj = document.querySelector<HTMLElement>('[data-objective]');
   const objT = document.querySelector<HTMLElement>('[data-objective-t]');
-  let current: HTMLElement | null = null, locTimer = 0, objTimer = 0;
+  let current: HTMLElement | null = null, locTimer = 0;
   function enter(z: HTMLElement) {
     if (current === z) return;
     current = z;
@@ -400,14 +403,11 @@ const clouds = [
     if (loc && locK && locN) {
       locK.textContent = z.dataset.zoneKicker || '';
       locN.textContent = z.dataset.zone || '';
+      // The hero already says "Scroll to drive", so the first objective waits until the drive starts.
+      const showObj = !!z.dataset.objective && !(i === 0 && window.scrollY < 200);
+      if (obj && objT) { obj.hidden = !showObj; objT.textContent = showObj ? z.dataset.objective! : ''; }
       loc.classList.remove('show'); void loc.offsetWidth; loc.classList.add('show');
-      clearTimeout(locTimer); locTimer = window.setTimeout(() => loc.classList.remove('show'), 2800);
-    }
-    // The hero already says "Scroll to drive", so the first objective waits until the drive starts.
-    if (obj && objT && z.dataset.objective && !(i === 0 && window.scrollY < 200)) {
-      objT.textContent = z.dataset.objective;
-      obj.classList.remove('show'); void obj.offsetWidth; obj.classList.add('show');
-      clearTimeout(objTimer); objTimer = window.setTimeout(() => obj.classList.remove('show'), 4800);
+      clearTimeout(locTimer); locTimer = window.setTimeout(() => loc.classList.remove('show'), 3600);
     }
   }
   if ('IntersectionObserver' in window) {
@@ -527,15 +527,13 @@ const clouds = [
 
   /* HUD */
   .hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
-  .objective {
-    position: absolute; top: 5.4rem; left: 50%; translate: -50% -12px; opacity: 0;
-    max-width: min(36rem, calc(100vw - 2rem)); padding: 0.55rem 1.1rem; border-radius: 999px;
-    background: rgb(14 5 30 / 0.82); border: 1px solid rgb(255 255 255 / 0.18);
-    font-size: 0.9375rem; color: #fff6ee; text-align: center;
-    transition: opacity 400ms, translate 500ms var(--ease);
+  .loc-o {
+    margin-top: 0.5rem; padding: 0.35rem 0.85rem; border-radius: 999px; max-width: 22rem;
+    background: rgb(14 5 30 / 0.85); border: 1px solid rgb(255 255 255 / 0.18);
+    font-size: 0.875rem; line-height: 1.35; color: #fff6ee;
   }
-  .objective b { font-family: var(--display); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--yellow); margin-right: 0.35rem; }
-  .objective.show { opacity: 1; translate: -50% 0; }
+  .loc-o[hidden] { display: none; }
+  .loc-o b { font-family: var(--display); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--yellow); margin-right: 0.3rem; }
   .loc {
     position: absolute; right: 2rem; bottom: 15.5rem; display: grid; justify-items: end; text-align: right;
     opacity: 0; translate: 30px 0; transition: opacity 500ms, translate 600ms var(--ease);
@@ -555,7 +553,7 @@ const clouds = [
     .loc { right: 1rem; bottom: 7rem; }
   }
   @media (max-width: 640px) {
-    .objective { top: 4.9rem; padding: 0.35rem 0.8rem; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .loc-o { font-size: 0.75rem; max-width: 16rem; }
     .loc { bottom: 6rem; }
     .loc-n { font-size: 2.2rem; }
     .car { left: 4%; }
@@ -583,6 +581,6 @@ const clouds = [
 
   @media (prefers-reduced-motion: reduce) {
     .crown, .clouds, .birds i, .glint, .stars, .signs text, .car-body { animation: none !important; }
-    .loc, .objective { transition: none; }
+    .loc { transition: none; }
   }
 </style>

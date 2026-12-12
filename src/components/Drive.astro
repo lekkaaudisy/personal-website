@@ -1,15 +1,23 @@
 ---
 // A stretch of open road between two parts of the page: the page goes see-through here so the
 // drive scene shows, with a roadside sign or billboard sliding past.
-interface Props { to?: string; dist?: string; billboard?: { big: string; small: string; tone?: string } }
-const { to, dist = '1 km', billboard } = Astro.props;
+// A billboard flips through its slides, like a rotating roadside sign.
+type Slide = { big: string; small: string; tone?: string };
+interface Props { to?: string; dist?: string; billboard?: Slide[]; start?: number }
+const { to, dist = '1 km', billboard, start = 0 } = Astro.props;
+const slides = billboard ? [...billboard.slice(start), ...billboard.slice(0, start)] : [];
 ---
 <div class="drive" aria-hidden="true">
   {billboard ? (
-    <div class="bb" style={`--tone:${billboard.tone ?? 'var(--pink)'}`} data-reveal="right">
-      <div class="bb-face">
-        <span class="bb-big">{billboard.big}</span>
-        <span class="bb-small">{billboard.small}</span>
+    <div class="bb" data-reveal="right" data-billboard>
+      <div class="bb-board">
+        {slides.map((b, i) => (
+          <div class:list={['bb-face', { on: i === 0 }]} style={`--tone:${b.tone ?? 'var(--pink)'}`}>
+            <span class="bb-big">{b.big}</span>
+            <span class="bb-small">{b.small}</span>
+          </div>
+        ))}
+        <span class="bb-dots">{slides.map((_, i) => <i class:list={{ on: i === 0 }}></i>)}</span>
       </div>
       <span class="bb-legs"><i></i><i></i></span>
     </div>
@@ -24,6 +32,28 @@ const { to, dist = '1 km', billboard } = Astro.props;
     </div>
   )}
 </div>
+
+<script>
+  // Flip each billboard to its next slide every few seconds while it is on screen.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-billboard]').forEach((bb) => {
+    const faces = [...bb.querySelectorAll<HTMLElement>('.bb-face')];
+    const dots = [...bb.querySelectorAll<HTMLElement>('.bb-dots i')];
+    if (faces.length < 2) return;
+    let i = 0, timer = 0;
+    const show = (n: number) => {
+      faces[i].classList.remove('on'); dots[i]?.classList.remove('on');
+      if (!reduce) { faces[i].classList.add('out'); const prev = faces[i]; window.setTimeout(() => prev.classList.remove('out'), 600); }
+      i = n % faces.length;
+      faces[i].classList.add('on'); dots[i]?.classList.add('on');
+    };
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = window.setInterval(() => show(i + 1), 2600);
+    });
+    io.observe(bb);
+  });
+</script>
 
 <style>
   .drive { position: relative; height: clamp(16rem, 48vh, 30rem); display: grid; align-items: center; overflow: hidden; }
@@ -42,12 +72,22 @@ const { to, dist = '1 km', billboard } = Astro.props;
   .post { width: 10px; height: 8rem; background: linear-gradient(90deg, #8a8fa0, #d9dbe4, #8a8fa0); }
 
   .bb { justify-self: start; margin-left: clamp(1rem, 14vw, 16rem); display: grid; justify-items: center; }
-  .bb-face {
-    display: grid; gap: 0.2rem; padding: 1.2rem 1.8rem 1.3rem; max-width: min(30rem, 86vw);
+  .bb-board {
+    display: grid; width: min(30rem, 86vw); perspective: 800px;
     background: #fff6ee; color: #1a0b31; border-radius: 6px;
-    border-bottom: 10px solid var(--tone);
-    box-shadow: 0 0 0 6px #2a1450, 0 30px 50px -20px rgb(0 0 0 / 0.8), 0 -10px 40px -10px rgb(255 230 160 / calc(var(--night, 0) * 0.6));
+    box-shadow: 0 0 0 6px #2a1450, 0 30px 50px -20px rgb(0 0 0 / 0.8);
   }
+  .bb-face {
+    grid-area: 1 / 1; display: grid; align-content: center; gap: 0.2rem; padding: 1.2rem 1.8rem 1.6rem;
+    border-bottom: 10px solid var(--tone); border-radius: 6px;
+    opacity: 0; transform: rotateX(90deg); transform-origin: 50% 50%;
+    transition: transform 550ms var(--spring), opacity 250ms;
+  }
+  .bb-face.on { opacity: 1; transform: none; transition-delay: 150ms; }
+  .bb-face.out { opacity: 0; transform: rotateX(-90deg); transition: transform 350ms ease-in, opacity 300ms 50ms; }
+  .bb-dots { grid-area: 1 / 1; align-self: end; justify-self: end; display: flex; gap: 5px; margin: 0 0.9rem 1.15rem 0; }
+  .bb-dots i { width: 7px; height: 7px; border-radius: 50%; background: #d9c9e6; transition: background-color 300ms; }
+  .bb-dots i.on { background: #1a0b31; }
   .bb-big { font-family: var(--display); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 0.95; text-transform: uppercase; }
   .bb-small { font-family: var(--script); font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); color: var(--tone); }
   .bb-legs { display: flex; gap: 8rem; }
@@ -58,5 +98,8 @@ const { to, dist = '1 km', billboard } = Astro.props;
     .bb { margin-left: 1.25rem; }
     .bb-legs { gap: 5rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .sign-face { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sign-face { animation: none; }
+    .bb-face, .bb-face.on { transition: none; transform: none; }
+  }
 </style>

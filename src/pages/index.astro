@@ -13,7 +13,13 @@ import Footer from '../components/Footer.astro';
 import StructuredData from '../components/StructuredData.astro';
 import '../styles/world.css';
 
-// Billboards restate facts already on the page (site.ts); add nothing here that isn't there.
+// Billboards restate the four stats in site.ts (same facts, shorter wording); add nothing that isn't there.
+const statBoards = [
+  { big: '1-day close', small: 'once stock counts are in', tone: 'var(--teal)' },
+  { big: '~100 employees', small: 'on payroll', tone: 'var(--pink)' },
+  { big: '3 entities', small: 'consolidated statements', tone: 'var(--yellow)' },
+  { big: '10 bank accounts', small: 'reconciled every month', tone: 'var(--orange)' },
+];
 ---
 <Base
   title="Lekka Audisy Ramadhana · Accountant in Kuningan, West Java"
@@ -28,11 +34,11 @@ import '../styles/world.css';
     <Hero />
     <Drive to="Service Strip" dist="1 km" />
     <Services />
-    <Drive billboard={{ big: '1-day close', small: 'once stock counts are in', tone: 'var(--teal)' }} />
+    <Drive billboard={statBoards} />
     <Automation />
     <Drive to="Case Files" dist="2 km" />
     <Work />
-    <Drive billboard={{ big: '3 entities, one set of books', small: 'consolidated every month', tone: 'var(--pink)' }} />
+    <Drive billboard={statBoards} start={2} />
     <Experience />
     <Drive to="Harbor Point" dist="500 m" />
     <Contact />
