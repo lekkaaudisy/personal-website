@@ -1,0 +1,65 @@
+---
+import { work } from '../data/site';
+const tones = ['var(--pink)', 'var(--teal)', 'var(--yellow)', 'var(--peach)'];
+---
+<section class="section work" id="work" aria-labelledby="work-title"
+  data-zone="Case Files" data-zone-kicker="Selected work" data-objective="Look through the finished jobs." data-blip="#ff8a3d">
+  <div class="wrap">
+    <div class="w-head" data-reveal>
+      <p class="zone-tag" style="--c:var(--orange)">Selected work</p>
+      <h2 id="work-title">Jobs <span class="s">done right.</span></h2>
+      <p>A few pieces of work from recent roles. Figures shown are samples; employer data stays confidential.</p>
+    </div>
+
+    <ol class="files">
+      {work.map((w, i) => (
+        <li class="file" style={`--c:${tones[i]};--d:${i}`} data-reveal={i % 2 ? 'right' : 'left'}>
+          <span class="clip" aria-hidden="true"></span>
+          <p class="top"><span class="idx num">Job {String(i + 1).padStart(2, '0')}</span><time class="num">{w.when}</time></p>
+          <h3>{w.title}</h3>
+          <p class="body">{w.body}</p>
+          <p class="where">{w.where}</p>
+          <p class="tags">{w.tools.map((t) => <span class="chip">{t}</span>)}</p>
+          <span class="stamp" aria-hidden="true">Done</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .files { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; }
+  .file {
+    position: relative; padding: 1.6rem 1.6rem 1.5rem; border-radius: 6px;
+    background: #fff6ee; color: #1a0b31;
+    box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.85), 8px 8px 0 var(--c);
+    transition: transform 350ms var(--spring), box-shadow 300ms;
+  }
+  .file:nth-child(odd) { transform: rotate(-1.2deg); }
+  .file:nth-child(even) { transform: rotate(1deg); margin-top: 1.5rem; }
+  .file:hover { transform: rotate(0) translateY(-6px); box-shadow: 0 36px 70px -28px rgb(0 0 0 / 0.9), 12px 12px 0 var(--c); }
+  .clip { position: absolute; top: -0.9rem; left: 1.5rem; width: 3rem; height: 1.6rem; border-radius: 8px 8px 3px 3px; border: 4px solid #a9a3b8; border-bottom: 0; }
+  .top { display: flex; justify-content: space-between; font-size: 0.875rem; color: #6b5a84; }
+  .idx { font-weight: 600; color: #1a0b31; }
+  h3 { margin-top: 0.5rem; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); color: #1a0b31; }
+  .body { margin-top: 0.7rem; font-size: 1rem; color: #3a2a52; line-height: 1.55; }
+  .where { margin-top: 1rem; font-size: 0.9375rem; font-weight: 600; color: #1a0b31; }
+  .where::before { content: "● "; color: var(--c); }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; padding-right: 6rem; }
+  .tags .chip { background: #efe3f3; color: #3a2a52; border-color: #dccbe8; }
+  .stamp {
+    position: absolute; right: 1.2rem; bottom: 1.1rem;
+    padding: 0.2rem 0.7rem; border: 3px solid var(--pink-d); border-radius: 6px;
+    font-family: var(--display); letter-spacing: 0.14em; text-transform: uppercase; font-size: 1.1rem; color: var(--pink-d);
+    rotate: -12deg; opacity: 0;
+  }
+  .file.is-in .stamp { animation: thunk 500ms var(--spring) 0.6s forwards; }
+  :global(html:not(.js)) .stamp { opacity: 0.85; }
+  @keyframes thunk { from { opacity: 0; scale: 2.6; } to { opacity: 0.85; scale: 1; } }
+
+  @media (max-width: 800px) {
+    .files { grid-template-columns: 1fr; }
+    .file:nth-child(even) { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .file.is-in .stamp { animation: none; opacity: 0.85; } }
+</style>

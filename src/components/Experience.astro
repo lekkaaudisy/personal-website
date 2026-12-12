@@ -1,0 +1,154 @@
+---
+import { person, experience, earlierRoles, education, certifications, courses, expertise, languages, tools } from '../data/site';
+import { cvMeta } from '../data/cv-file';
+const tones = ['var(--pink)', 'var(--teal)', 'var(--yellow)', 'var(--peach)'];
+const yearOf = (d: string) => (d === 'Present' ? 'Now' : d.slice(-4));
+---
+<section class="section exp" id="experience" aria-labelledby="exp-title"
+  data-zone="Career Coast" data-zone-kicker="Experience" data-objective="Follow the route so far." data-blip="#8a5cff">
+  <div class="wrap">
+    <div class="w-head" data-reveal>
+      <p class="zone-tag" style="--c:var(--violet)">Experience</p>
+      <h2 id="exp-title">The road <span class="s">so far.</span></h2>
+      <p>Six years in F&amp;B, distribution and manufacturing, including a Financial Controller role. Open to remote finance and accounting roles. <a href={person.cv} download>Download the CV</a> <span class="num meta">({cvMeta})</span>.</p>
+    </div>
+
+    <ol class="route">
+      {experience.map((job, j) => (
+        <li class="stop" style={`--c:${tones[j % 4]}`} data-reveal="right">
+          <span class="marker" aria-hidden="true"><b>{yearOf(job.end)}</b></span>
+          <div class="card panel">
+            <p class="when num"><time>{job.start}</time> – <time>{job.end}</time></p>
+            {job.roles.length === 1 ? (
+              <>
+                <h3>{job.roles[0].title}</h3>
+                <p class="company">{job.company}, <span>{job.detail}</span></p>
+                <ul class="points">{job.roles[0].points.map((p) => <li>{p}</li>)}</ul>
+              </>
+            ) : (
+              <>
+                <h3>{job.company}</h3>
+                <p class="company"><span>{job.detail}, {job.roles.length} roles</span></p>
+                <ol class="ladder">
+                  {job.roles.map((r, k) => (
+                    <li>
+                      {k > 0 && <p class="up" aria-hidden="true">▲ Promoted</p>}
+                      <div class="rung">
+                        <h4>{r.title}</h4>
+                        <p class="sub num"><time>{r.start}</time> – <time>{r.end}</time></p>
+                      </div>
+                      <ul class="points">{r.points.map((p) => <li>{p}</li>)}</ul>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </div>
+        </li>
+      ))}
+      <li class="stop earlier" style="--c:var(--ink-3)" data-reveal="right">
+        <span class="marker" aria-hidden="true"><b>Start</b></span>
+        <div class="card panel">
+          <p class="when">Earlier</p>
+          <p class="earlier-t">
+            {earlierRoles.map((e, i) => (
+              <span>{i > 0 && '; '}{e.title}, {e.org} <span class="num">({e.years})</span></span>
+            ))}.
+          </p>
+        </div>
+      </li>
+    </ol>
+
+    <h3 class="garage-t" data-reveal>Skills &amp; <span>papers</span></h3>
+    <dl class="garage">
+      <div class="g panel" style="--c:var(--teal);--d:0" data-reveal="pop">
+        <dt>Education</dt>
+        <dd>{education.degree}, {education.school} <span class="num">({education.years})</span></dd>
+      </div>
+      <div class="g panel" style="--c:var(--yellow);--d:1" data-reveal="pop">
+        <dt>Certifications</dt>
+        <dd><ul>{certifications.map((c) => <li>{c}</li>)}</ul></dd>
+      </div>
+      <div class="g panel" style="--c:var(--pink);--d:2" data-reveal="pop">
+        <dt>Courses</dt>
+        <dd><ul>{courses.map((c) => <li>{c}</li>)}</ul></dd>
+      </div>
+      <div class="g panel wide" style="--c:var(--peach);--d:3" data-reveal="pop">
+        <dt>Expertise</dt>
+        <dd class="chips">{expertise.map((e) => <span class="chip">{e}</span>)}</dd>
+      </div>
+      <div class="g panel" style="--c:var(--violet);--d:4" data-reveal="pop">
+        <dt>Tools</dt>
+        <dd class="chips">{tools.map((t) => <span class="chip">{t.name}{t.note && <small> · {t.note}</small>}</span>)}</dd>
+      </div>
+      <div class="g panel" style="--c:var(--teal);--d:5" data-reveal="pop">
+        <dt>Languages</dt>
+        <dd><ul>{languages.map((l) => <li>{l}</li>)}</ul></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .w-head a { color: var(--yellow); font-weight: 600; }
+  .meta { color: var(--ink-3); }
+
+  .route { position: relative; list-style: none; padding: 0 0 0 clamp(4.5rem, 8vw, 7rem); display: grid; gap: 2rem; }
+  .route::before {
+    content: ""; position: absolute; left: clamp(1.4rem, 3vw, 2.4rem); top: 0; bottom: 0; width: 2.8rem;
+    background:
+      linear-gradient(90deg, #ff4f9a 0 3px, transparent 3px calc(100% - 3px), #ff4f9a calc(100% - 3px)),
+      repeating-linear-gradient(transparent 0 18px, #ffd166 18px 40px) center / 4px 100% no-repeat,
+      #24123d;
+    border-radius: 1.4rem;
+    box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.8);
+  }
+  .stop { position: relative; }
+  .marker {
+    position: absolute; left: calc(-1 * clamp(4.5rem, 8vw, 7rem) + clamp(1.4rem, 3vw, 2.4rem) - 0.7rem); top: 1.2rem;
+    display: grid; place-items: center; width: 4.2rem; height: 2.4rem; border-radius: 8px;
+    background: var(--c); color: #14072a; box-shadow: 0 0 0 3px #14072a, 0 0 22px var(--c);
+    font-family: var(--display); font-size: 1.1rem; letter-spacing: 0.04em;
+  }
+  .card { padding: 1.4rem 1.6rem 1.5rem; border-left: 5px solid var(--c); }
+  .when { font-size: 0.875rem; color: var(--c); font-weight: 600; }
+  .card h3 { margin-top: 0.35rem; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); }
+  .company { margin-top: 0.35rem; color: var(--ink-2); font-weight: 600; }
+  .company span { font-weight: 400; color: var(--ink-3); }
+  .points { margin-top: 0.8rem; padding-left: 1.1rem; display: grid; gap: 0.4rem; color: var(--ink-2); font-size: 1rem; }
+  .points li::marker { color: var(--c); }
+  .ladder { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: 0.25rem; }
+  .ladder > li { padding: 0.9rem 0 0.4rem; border-top: 1px dashed var(--line-2); }
+  .ladder > li:first-child { border-top: 0; padding-top: 0.2rem; }
+  .up { display: inline-block; margin-bottom: 0.5rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--c); color: #14072a; font-family: var(--display); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .stop.is-in .up { animation: up-pop 600ms var(--spring) 0.4s both; }
+  @keyframes up-pop { from { transform: scale(0) rotate(-20deg); } }
+  .rung { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; }
+  h4 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0.02em; }
+  .sub { font-size: 0.875rem; color: var(--ink-3); }
+  .earlier-t { margin-top: 0.4rem; color: var(--ink-2); }
+
+  .garage-t { margin-top: clamp(3rem, 2rem + 3vw, 5rem); margin-bottom: 1.25rem; font-size: var(--step-3); text-shadow: 4px 4px 0 var(--pink-d); }
+  .garage-t span { font-family: var(--script); text-transform: none; color: var(--yellow); letter-spacing: 0; }
+  .garage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  .g { padding: 1.2rem 1.3rem 1.3rem; border-top: 4px solid var(--c); }
+  .g.wide { grid-column: span 2; }
+  dt { font-family: var(--display); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.95rem; color: var(--c); }
+  dd { margin-top: 0.5rem; color: var(--ink); font-size: 1rem; }
+  dd ul { padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chips small { color: var(--ink-3); font-weight: 500; }
+
+  @media (max-width: 900px) {
+    .garage { grid-template-columns: 1fr 1fr; }
+    .g.wide { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .route { padding-left: 3.6rem; }
+    .route::before { left: 0.6rem; width: 2rem; }
+    .marker { left: -3.6rem; width: 3.2rem; height: 2rem; font-size: 0.9rem; }
+    .card { padding: 1.2rem 1.1rem 1.3rem; }
+    .garage { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stop.is-in .up { animation: none; } }
+</style>

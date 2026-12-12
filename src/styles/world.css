@@ -1,0 +1,117 @@
+/* Sunset Open World: the home page as a drive along a coastal road at golden hour.
+   Scoped to body.world so global.css and the printable /cv page keep the paper-ledger look.
+   Original theme in the open-world genre: no game logos, fonts, names or artwork are copied. */
+@import "@fontsource/anton/400.css";
+@import "@fontsource/yellowtail/400.css";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+
+body.world {
+  --night-bg: #120726;
+  --panel: rgb(24 10 44 / 0.86);
+  --panel-solid: #1a0b31;
+  --panel-2: #26114a;
+  --ink: #fff6ee;
+  --ink-2: #f0dbe8;
+  --ink-3: #c7a9d2;
+  --line: rgb(255 255 255 / 0.14);
+  --line-2: rgb(255 255 255 / 0.28);
+  --pink: #ff4f9a;
+  --pink-d: #c2266c;
+  --orange: #ff8a3d;
+  --peach: #ffb36b;
+  --teal: #2de2c8;
+  --teal-d: #12a893;
+  --yellow: #ffd166;
+  --violet: #8a5cff;
+  --shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+
+  --display: "Anton", "Impact", "Arial Narrow Bold", sans-serif;
+  --script: "Yellowtail", "Brush Script MT", cursive;
+  --sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+  --step-3: clamp(2.6rem, 1.6rem + 3.6vw, 4.6rem);
+  --step-4: clamp(3.4rem, 1.6rem + 7vw, 8rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--night-bg);
+  overflow-x: clip;
+  color-scheme: dark;
+  accent-color: var(--pink);
+}
+body.world main { position: relative; z-index: 2; overflow-x: clip; }
+body.world h1, body.world h2, body.world h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0.01em; line-height: 0.98; text-transform: uppercase; }
+body.world a { color: var(--teal); }
+body.world a:hover { color: #8ff5e6; }
+body.world ::selection { background: var(--pink); color: #fff; }
+body.world :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+body.world .num, body.world .fig { font-size: 0.9em; }
+body.world .skip { background: var(--pink); color: #fff; }
+
+/* Section frame */
+body.world .section { padding-block: clamp(3.5rem, 2rem + 4vw, 6rem); }
+.w-head { max-width: 46rem; margin-bottom: clamp(2rem, 1.4rem + 2vw, 3.25rem); }
+.w-head h2 { font-size: var(--step-3); text-shadow: 4px 4px 0 var(--pink-d); }
+.w-head h2 .s { display: block; font-family: var(--script); text-transform: none; font-size: 0.78em; letter-spacing: 0; line-height: 1.1; color: var(--yellow); text-shadow: 0 0 18px rgb(255 209 102 / 0.55); margin-top: 0.1em; }
+.w-head p { margin-top: 1rem; color: var(--ink); font-size: 1.125rem; max-width: 40rem; text-shadow: 0 1px 2px rgb(20 7 42 / 0.9), 0 2px 16px rgb(20 7 42 / 0.95); }
+
+.zone-tag {
+  display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;
+  font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
+}
+.zone-tag::before { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--c, var(--pink)); box-shadow: 0 0 0 4px rgb(255 255 255 / 0.12), 0 0 14px var(--c, var(--pink)); }
+
+/* Panels: tinted glass over the scene so text always reads */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+/* Buttons */
+body.world .btn {
+  --h: 3.4rem;
+  font-family: var(--display); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.06em; text-transform: uppercase;
+  border: 0; border-radius: 999px; padding: 0 1.7rem; color: #fff;
+  transition: transform 220ms var(--spring), box-shadow 220ms var(--ease), background-color 160ms;
+}
+body.world .btn:hover { transform: translateY(-3px) rotate(-1deg); text-decoration: none; }
+body.world .btn:active { transform: translateY(1px) scale(0.98); }
+body.world .btn-hot { background: var(--pink); box-shadow: 0 10px 30px -8px rgb(255 79 154 / 0.8), inset 0 -4px 0 rgb(0 0 0 / 0.2); }
+body.world .btn-hot:hover { background: #ff63a8; color: #fff; }
+body.world .btn-teal { background: var(--teal); color: #10052a; box-shadow: 0 10px 30px -10px rgb(45 226 200 / 0.8), inset 0 -4px 0 rgb(0 0 0 / 0.18); }
+body.world .btn-teal:hover { background: #5cf0da; color: #10052a; }
+body.world .btn-line { background: rgb(18 7 38 / 0.55); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.7); }
+body.world .btn-line:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+body.world .btn-meta { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0; text-transform: none; opacity: 0.85; }
+body.world .btn-sm { --h: 2.6rem; font-size: 0.95rem; padding: 0 1.15rem; }
+
+.chip { display: inline-flex; align-items: center; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; background: rgb(255 255 255 / 0.08); border: 1px solid var(--line-2); color: var(--ink-2); }
+
+/* Scroll reveal. `translate`/`rotate` are separate properties so they don't fight hover transforms. */
+.js [data-reveal] { opacity: 0; translate: 0 50px; transition: opacity 700ms var(--ease), translate 800ms var(--ease), rotate 800ms var(--ease), scale 800ms var(--spring); transition-delay: calc(var(--d, 0) * 90ms); }
+.js [data-reveal="left"] { translate: -80px 0; rotate: -3deg; }
+.js [data-reveal="right"] { translate: 80px 0; rotate: 3deg; }
+.js [data-reveal="pop"] { translate: 0 30px; scale: 0.85; }
+.js [data-reveal].is-in { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+
+@keyframes flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+  20%, 24%, 55% { opacity: 0.35; }
+}
+@keyframes sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; translate: none; rotate: none; scale: none; }
+}

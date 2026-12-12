@@ -1,0 +1,63 @@
+<!doctype html>
+<!--
+  Source for public/og-image.png (the link-preview image for LinkedIn, WhatsApp, email and X).
+  Regenerate after editing (run from the project root):
+    "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu --hide-scrollbars
+      --force-device-scale-factor=1 --window-size=1200,630
+      --screenshot="D:/personal-website/public/og-image.png"
+      "file:///D:/personal-website/content-source/og-image.html"
+  Every figure here comes from src/data/site.ts (stats confirmed by Lekka, 2026-12-12).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Figtree"; font-weight: 300 900;
+    src: url("../public/fonts/figtree-latin.woff2") format("woff2");
+  }
+  :root {
+    --ink: #0b1b36; --ink-2: #33435f; --ink-3: #56657f;
+    --line: #e2e8f1; --blue: #1d5bd6; --navy: #0b1b36;
+      }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Figtree", system-ui, sans-serif; color: var(--ink); background: #fff;
+    padding: 56px 72px 52px; display: flex; flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .mark {
+    display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px;
+    background: var(--navy); color: #fff; font-size: 22px; font-weight: 700; letter-spacing: 0.02em;
+  }
+  .domain { font-size: 24px; font-weight: 600; color: var(--ink-3); }
+  h1 {
+    margin-top: 40px; font-size: 92px; line-height: 1; font-weight: 750; letter-spacing: -0.035em;
+  }
+  .sub { margin-top: 22px; font-size: 28px; line-height: 1.35; color: var(--ink-2); }
+  .stats {
+    margin-top: auto; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between;
+    padding-top: 24px; border-top: 2px solid var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .stats b { display: block; font-size: 32px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.1; }
+  .stats span { display: block; margin-top: 4px; font-size: 20px; color: var(--ink-3); font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><span class="mark">LA</span>Lekka Audisy Ramadhana</div>
+    <span class="domain">lekkaaudisy.com</span>
+  </div>
+  <h1>Exact books,<br />closed fast.</h1>
+  <p class="sub" style="margin-bottom: 28px">Accountant in Kuningan, West Java. Bookkeeping, tax and reporting<br />for small businesses, and open to remote finance roles.</p>
+  <div class="stats">
+    <div><b>1 day</b><span>to close, once stock counts are in</span></div>
+    <div><b>3 entities</b><span>consolidated</span></div>
+    <div><b>~100 employees</b><span>on payroll</span></div>
+    <div><b>10 bank accounts</b><span>reconciled monthly</span></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+---
+import Icon from './Icon.astro';
+import { person, services } from '../data/site';
+const look = [
+  { icon: 'ledger', c: 'var(--pink)' },
+  { icon: 'receipt', c: 'var(--teal)' },
+  { icon: 'report', c: 'var(--yellow)' },
+  { icon: 'compass', c: 'var(--peach)' },
+] as const;
+---
+<section class="section services" id="services" aria-labelledby="services-title"
+  data-zone="Service Strip" data-zone-kicker="Kuningan" data-objective="Pick the service you need." data-blip="#2de2c8">
+  <div class="wrap">
+    <div class="w-head" data-reveal>
+      <p class="zone-tag" style="--c:var(--teal)">Services</p>
+      <h2 id="services-title">Accounting for small businesses <span class="s">in Kuningan and online</span></h2>
+      <p>Hand over the books, the tax and the reports. Every month you get numbers you can trust, explained in plain language.</p>
+    </div>
+
+    <ul class="shops">
+      {services.map((s, i) => (
+        <li class="shop" style={`--c:${look[i].c};--d:${i}`} data-reveal="pop">
+          <span class="awning" aria-hidden="true"></span>
+          <div class="shop-in">
+            <h3 class="neon">{s.title}</h3>
+            <span class="ico" aria-hidden="true"><Icon name={look[i].icon} /></span>
+            <p class="summary">{s.summary}</p>
+            <ul class="items">
+              {s.items.map((it) => <li>{it}</li>)}
+            </ul>
+            {'note' in s && s.note && <p class="note">{s.note}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="quote panel" data-reveal>
+      <p>
+        Every business is different. Tell me what you sell, how many outlets or accounts you run, and what you need,
+        and I’ll reply with a quote.
+      </p>
+      <a class="btn btn-teal" href={person.whatsapp} target="_blank" rel="noopener">
+        Ask for a quote on WhatsApp<span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .shops { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; }
+  .shop { position: relative; display: flex; flex-direction: column; transition: transform 300ms var(--spring); }
+  .shop:hover { transform: translateY(-8px) rotate(-1deg); }
+  .awning {
+    height: 2.4rem; border-radius: 12px 12px 0 0;
+    background: repeating-linear-gradient(90deg, var(--c) 0 1.6rem, #fff6ee 1.6rem 3.2rem);
+    -webkit-mask: radial-gradient(circle at 0.8rem 100%, transparent 0.8rem, #000 0.82rem) 0 0 / 1.6rem 100% repeat-x, linear-gradient(#000, #000) top / 100% 70% no-repeat;
+            mask: radial-gradient(circle at 0.8rem 100%, transparent 0.8rem, #000 0.82rem) 0 0 / 1.6rem 100% repeat-x, linear-gradient(#000, #000) top / 100% 70% no-repeat;
+    filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.35));
+    position: relative; z-index: 1;
+  }
+  .shop-in {
+    flex: 1; margin-top: -0.6rem; padding: 1.6rem 1.3rem 1.4rem;
+    background: var(--panel); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 16px 16px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: var(--shadow), inset 0 -4px 0 var(--c);
+  }
+  .neon {
+    font-family: var(--script); text-transform: none; letter-spacing: 0; padding-right: 2.6rem; font-size: 2.1rem; line-height: 1.1; color: #fff;
+    text-shadow: 0 0 6px var(--c), 0 0 18px var(--c), 0 0 34px var(--c);
+    rotate: -3deg; margin-bottom: 0.8rem;
+  }
+  .shop.is-in .neon { animation: flicker 8s linear 0.3s infinite; }
+  .ico { position: absolute; top: 3.3rem; right: 1rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #14072a; rotate: 8deg; }
+  .ico :global(svg) { width: 1.4rem; height: 1.4rem; }
+  .summary { color: var(--ink); font-size: 1rem; line-height: 1.5; }
+  .items { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: 0.45rem; }
+  .items li { position: relative; padding-left: 1.4rem; font-size: 0.9375rem; color: var(--ink-2); line-height: 1.4; }
+  .items li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  .note { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px dashed var(--line-2); font-size: 0.875rem; color: var(--ink-3); }
+
+  .quote { margin-top: 2rem; padding: 1.5rem 1.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+  .quote p { max-width: 40rem; font-size: 1.0625rem; color: var(--ink); }
+
+  @media (max-width: 1100px) { .shops { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1.25rem; } }
+  @media (max-width: 560px) { .shops { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .shop.is-in .neon { animation: none; } }
+</style>

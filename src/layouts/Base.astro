@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import { person } from '../data/site';
+
+interface Props { title: string; description: string; bodyClass?: string; themeColor?: string }
+const { title, description, bodyClass, themeColor = '#f5f0e6' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Link-preview image. Source: content-source/og-image.html (regeneration command in that file).
+const ogImage = new URL('/og-image.png', Astro.site);
+const ogImageAlt = `${person.name}: Exact books, closed fast. Accountant in Kuningan, West Java.`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content={themeColor} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <meta name="author" content={person.name} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

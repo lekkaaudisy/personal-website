@@ -1,0 +1,146 @@
+---
+import { person, stats } from '../data/site';
+import { cvMeta } from '../data/cv-file';
+---
+<section class="hero" id="top" aria-labelledby="hero-title"
+  data-zone="Kuningan" data-zone-kicker="West Java" data-objective="Scroll down to start the drive." data-blip="#ff4f9a">
+  <div class="wrap hero-grid">
+    <div class="copy">
+      <p class="zone-tag" style="--c:var(--pink)">{person.role}</p>
+      <h1 id="hero-title">
+        <span class="h-a">{'Exact books,'.split('').map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>)}</span>
+        <span class="h-b">closed fast.</span>
+      </h1>
+      <p class="lead">
+        I’m {person.name}, an accountant in Kuningan with six years across F&amp;B, distribution and
+        manufacturing. I automate the repetitive work in Excel and Python, so the month closes on time
+        and the numbers are right.
+      </p>
+      <div class="actions">
+        <a class="btn btn-hot" href={person.whatsapp} target="_blank" rel="noopener">
+          Chat on WhatsApp<span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+        <a class="btn btn-line" href={person.cv} download>
+          Download CV <span class="btn-meta">{cvMeta.replace(', ', ' · ')}</span>
+        </a>
+      </div>
+      <p class="hiring">Hiring for a remote finance role? <a href="#experience">See my experience</a>.</p>
+    </div>
+
+    <figure class="poster" data-tilt>
+      <div class="frame">
+        <img
+          src="/lekka-sunset-1000.webp"
+          srcset="/lekka-sunset-640.webp 640w, /lekka-sunset-1000.webp 1000w"
+          sizes="(max-width: 860px) 88vw, 30rem"
+          width="1000" height="1333"
+          alt={`Painted portrait of ${person.name} at sunset, with palm trees and a beachfront street in the background`}
+          fetchpriority="high"
+        />
+        <span class="shine" aria-hidden="true"></span>
+      </div>
+      <figcaption>
+        <span class="cap-a">{person.name}</span>
+        <span class="cap-b">Finance &amp; Accounting</span>
+      </figcaption>
+      <span class="tape t1" aria-hidden="true"></span>
+      <span class="tape t2" aria-hidden="true"></span>
+    </figure>
+  </div>
+
+  <div class="wrap">
+    <ul class="stats">
+      {stats.map((s, i) => (
+        <li class="panel" style={`--d:${i}`} data-reveal="pop">
+          <b class="v">{s.value}</b>
+          <span class="k">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="scroll-hint" aria-hidden="true"><span class="mouse"><i></i></span> Scroll to drive</p>
+  </div>
+</section>
+
+<script>
+  const card = document.querySelector<HTMLElement>('[data-tilt]');
+  const fine = window.matchMedia('(pointer: fine)').matches;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (card && fine && !reduce) {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`);
+      card.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`);
+    });
+    card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+  }
+</script>
+
+<style>
+  .hero { position: relative; padding-top: clamp(6.5rem, 5rem + 4vw, 8.5rem); padding-bottom: 2rem; min-height: 100vh; min-height: 100svh; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(2rem, 4vw, 5rem); align-items: center; }
+  .copy { position: relative; z-index: 1; }
+
+  h1 { font-size: clamp(3rem, 1.3rem + 5vw, 6.4rem); line-height: 0.92; }
+  .h-a { display: block; color: #fff; text-shadow: 5px 5px 0 var(--pink-d), 10px 10px 0 rgb(20 7 42 / 0.55); }
+  .ch { display: inline-block; animation: drop 700ms var(--spring) both; animation-delay: calc(0.15s + var(--i) * 45ms); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-0.6em) rotate(-12deg); } }
+  :global(.is-loading) .ch, :global(.is-loading) .h-b, :global(.is-loading) .poster { animation-play-state: paused; }
+  .h-b {
+    display: block; margin-top: 0.12em; font-family: var(--script); text-transform: none; letter-spacing: 0;
+    font-size: 0.8em; line-height: 1.05; color: #fff;
+    text-shadow: 0 0 8px var(--pink), 0 0 26px var(--pink), 0 0 50px rgb(255 79 154 / 0.6), 3px 3px 0 #14072a;
+    rotate: -4deg; transform-origin: left;
+    animation: neon-on 1.6s linear 0.9s both;
+  }
+  @keyframes neon-on {
+    0% { opacity: 0; } 10% { opacity: 1; } 14% { opacity: 0.2; } 22% { opacity: 1; } 28% { opacity: 0.4; } 36%, 100% { opacity: 1; }
+  }
+  .lead { margin-top: 1.75rem; max-width: 34rem; font-size: var(--step-1); line-height: 1.55; color: var(--ink); text-shadow: 0 2px 14px rgb(20 7 42 / 0.9); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2rem; }
+  .hiring { margin-top: 1.25rem; font-size: 1rem; color: var(--ink-2); text-shadow: 0 2px 10px rgb(20 7 42 / 0.9); }
+  .hiring a { color: var(--yellow); font-weight: 600; }
+
+  .poster {
+    position: relative; justify-self: center; width: min(100%, 27rem);
+    --rx: 0deg; --ry: 0deg; --mx: 50%;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(3deg);
+    transition: transform 400ms var(--ease);
+    animation: poster-in 1s var(--spring) 0.35s both;
+  }
+  @keyframes poster-in { from { opacity: 0; translate: 60px 40px; rotate: 14deg; scale: 0.85; } }
+  .frame { position: relative; padding: 0.7rem 0.7rem 4.6rem; background: #fff6ee; border-radius: 6px; box-shadow: 0 40px 70px -25px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(0 0 0 / 0.1); overflow: hidden; }
+  .frame img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 3px; }
+  .shine { position: absolute; inset: 0; background: radial-gradient(circle at var(--mx) 20%, rgb(255 255 255 / 0.35), transparent 45%); mix-blend-mode: soft-light; pointer-events: none; }
+  figcaption { position: absolute; left: 1.1rem; right: 1.1rem; bottom: 0.85rem; display: grid; line-height: 1; color: #1a0b31; }
+  .cap-a { font-family: var(--display); font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem); text-transform: uppercase; letter-spacing: 0.02em; }
+  .cap-b { font-family: var(--script); font-size: 1.5rem; color: var(--pink-d); margin-top: 0.15rem; }
+  .tape { position: absolute; width: 7rem; height: 1.8rem; background: rgb(255 209 102 / 0.75); box-shadow: 0 2px 6px rgb(0 0 0 / 0.2); }
+  .t1 { top: -0.8rem; left: -1.5rem; rotate: -32deg; }
+  .t2 { bottom: 3rem; right: -2rem; rotate: -38deg; background: rgb(45 226 200 / 0.7); }
+
+  .stats { list-style: none; padding: 0; margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .stats li { padding: 1rem 1.2rem 1.1rem; border-radius: 14px; display: grid; gap: 0.3rem; }
+  .v { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 1.6rem + 1.4vw, 2.8rem); line-height: 1; color: var(--yellow); }
+  .stats li:nth-child(2) .v { color: var(--teal); }
+  .stats li:nth-child(3) .v { color: var(--pink); }
+  .stats li:nth-child(4) .v { color: var(--peach); }
+  .k { font-size: 0.9375rem; color: var(--ink-2); line-height: 1.35; }
+  .scroll-hint { display: flex; align-items: center; justify-content: center; gap: 0.7rem; margin-top: 2.25rem; font-family: var(--display); letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.875rem; color: #fff; text-shadow: 0 2px 8px rgb(20 7 42 / 0.9); }
+  .mouse { width: 1.4rem; height: 2.1rem; border: 2px solid #fff; border-radius: 1rem; display: grid; justify-items: center; padding-top: 0.35rem; }
+  .mouse i { width: 3px; height: 0.45rem; border-radius: 2px; background: var(--yellow); animation: wheel 1.4s ease-in-out infinite; }
+  @keyframes wheel { 60% { transform: translateY(0.55rem); opacity: 0; } 61% { transform: none; opacity: 0; } }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .poster { width: min(82%, 22rem); margin-top: 1rem; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 420px) {
+    .actions .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ch, .h-b, .poster, .mouse i { animation: none; }
+  }
+</style>

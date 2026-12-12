@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1a6e"/><stop offset=".55" stop-color="#e0457f"/><stop offset="1" stop-color="#ffb36b"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1b0"/><stop offset="1" stop-color="#ff6f6f"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="64" height="64" fill="url(#sky)"/>
+    <circle cx="36" cy="38" r="17" fill="url(#sun)"/>
+    <g fill="#e0457f"><rect x="16" y="39" width="40" height="2.5"/><rect x="16" y="44.5" width="40" height="3"/><rect x="16" y="50" width="40" height="3.5"/></g>
+    <rect y="46" width="64" height="18" fill="#2a1050"/>
+    <g fill="#ffe1a0" opacity=".85"><rect x="28" y="49" width="16" height="2" rx="1"/><rect x="31" y="54" width="10" height="2" rx="1"/><rect x="33" y="59" width="6" height="2" rx="1"/></g>
+    <g fill="#1a0a2c">
+      <path d="M13 64 Q10 44 17 25 L20 26 Q14 44 17 64 Z"/>
+      <path d="M18 24 Q8 18 1 25 Q9 21 18 26 Z"/>
+      <path d="M18 24 Q12 12 4 12 Q13 15 18 25 Z"/>
+      <path d="M18 24 Q22 11 31 10 Q22 16 19 25 Z"/>
+      <path d="M18 24 Q29 17 36 23 Q27 20 19 26 Z"/>
+      <path d="M18 25 Q26 26 29 35 Q24 28 18 26 Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+---
+// schema.org data for search engines. Built only from src/data/site.ts, so it never says more than the page does.
+import { person, services, education } from '../data/site';
+const site = Astro.site!;
+const personId = new URL('/#person', site).href;
+const data = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: person.name,
+      alternateName: person.shortName,
+      jobTitle: person.role,
+      url: site.href,
+      image: new URL('/og-image.png', site).href,
+      email: `mailto:${person.email}`,
+      telephone: person.phoneDisplay.replace(/[\s-]/g, ''),
+      address: { '@type': 'PostalAddress', addressLocality: 'Kuningan', addressRegion: 'West Java', addressCountry: 'ID' },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: education.school.split(',')[0] },
+      knowsLanguage: ['id', 'en'],
+      knowsAbout: services.map((s) => s.title),
+      sameAs: [person.linkedin],
+    },
+    {
+      '@type': 'AccountingService',
+      '@id': new URL('/#service', site).href,
+      name: `${person.name}, accounting services`,
+      url: site.href,
+      image: new URL('/og-image.png', site).href,
+      email: person.email,
+      telephone: person.phoneDisplay.replace(/[\s-]/g, ''),
+      founder: { '@id': personId },
+      address: { '@type': 'PostalAddress', addressLocality: 'Kuningan', addressRegion: 'West Java', addressCountry: 'ID' },
+      areaServed: [{ '@type': 'City', name: 'Kuningan' }, { '@type': 'Country', name: 'Indonesia' }],
+      knowsLanguage: ['id', 'en'],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Accounting services',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: s.title, description: s.summary },
+        })),
+      },
+    },
+  ],
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(data)} />

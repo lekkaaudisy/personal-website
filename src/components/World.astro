@@ -1,0 +1,588 @@
+---
+// The scrolling world behind the home page: a coastal drive from sunset into night.
+// Scroll position drives the camera (layers slide sideways at different speeds), the time of day,
+// the car's wheels and direction, the HUD clock, speed and minimap. All art here is drawn in code.
+import { person } from '../data/site';
+
+function rng(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const f = (n: number) => Math.round(n * 10) / 10;
+
+/* Far skyline: one 1600-wide tile, repeated. */
+const FW = 1600, FH = 220;
+let far = '', farWin = '';
+{
+  const r = rng(7);
+  for (const [a, b] of [[0, 560], [820, 1280], [1430, 1600]]) {
+    let x = a;
+    while (x < b) {
+      const w = 24 + r() * 56, h = 50 + r() * 150;
+      far += `<rect x="${f(x)}" y="${f(FH - h)}" width="${f(w)}" height="${f(h)}"/>`;
+      if (r() < 0.25) far += `<rect x="${f(x + w / 2 - 1)}" y="${f(FH - h - 26)}" width="2" height="26"/>`;
+      for (let wy = FH - h + 8; wy < FH - 8; wy += 12)
+        for (let wx = x + 5; wx < x + w - 6; wx += 9)
+          if (r() < 0.2) farWin += `<rect x="${f(wx)}" y="${f(wy)}" width="3" height="4"/>`;
+      x += w + 2 + r() * 6;
+    }
+  }
+}
+
+/* Mid layer: art-deco hotels with neon trim and accounting-pun signs. Gaps show the sea. */
+const MW = 1600, MH = 340;
+const hotels = [
+  { x: 40, w: 250, h: 250, fill: '#a9639a', trim: '#ff4f9a', sign: 'Balance' },
+  { x: 318, w: 170, h: 186, fill: '#5f97a0', trim: '#2de2c8', sign: '' },
+  { x: 900, w: 290, h: 286, fill: '#8064b8', trim: '#ffd166', sign: 'Ledger' },
+  { x: 1222, w: 190, h: 214, fill: '#bd7c6b', trim: '#2de2c8', sign: 'Accrual Inn' },
+];
+let mid = '', midWin = '', midNeon = '', midSigns = '';
+{
+  const r = rng(21);
+  for (const hb of hotels) {
+    const y = MH - hb.h, cx = hb.x + hb.w / 2;
+    mid += `<g>`;
+    mid += `<rect x="${cx - hb.w * 0.16}" y="${y - 44}" width="${hb.w * 0.32}" height="48" rx="4" fill="${hb.fill}"/>`;
+    mid += `<rect x="${cx - hb.w * 0.3}" y="${y - 22}" width="${hb.w * 0.6}" height="26" rx="4" fill="${hb.fill}"/>`;
+    mid += `<rect x="${cx - 1.5}" y="${y - 84}" width="3" height="42" fill="${hb.fill}"/>`;
+    mid += `<rect x="${hb.x}" y="${y}" width="${hb.w}" height="${hb.h}" rx="8" fill="${hb.fill}"/>`;
+    mid += `<rect x="${hb.x + hb.w * 0.7}" y="${y}" width="${hb.w * 0.3}" height="${hb.h}" fill="#14062a" opacity=".22"/>`;
+    for (let by = y + 40; by < MH - 30; by += 34) mid += `<rect x="${hb.x}" y="${by}" width="${hb.w}" height="2" fill="#fff" opacity=".14"/>`;
+    // awning and shop windows at street level
+    mid += `<rect x="${hb.x + 10}" y="${MH - 34}" width="${hb.w - 20}" height="12" fill="${hb.trim}" opacity=".85"/>`;
+    mid += `<rect x="${hb.x + 14}" y="${MH - 22}" width="${hb.w - 28}" height="22" fill="#2a103f"/>`;
+    mid += `</g>`;
+    for (let wy = y + 52; wy < MH - 48; wy += 34)
+      for (let wx = hb.x + 16; wx < hb.x + hb.w - 22; wx += 22) {
+        if (Math.abs(wx + 4 - cx) < 10) continue;
+        mid += `<rect x="${wx}" y="${wy}" width="9" height="14" rx="2" fill="#1d0a33" opacity=".45"/>`;
+        if (r() < 0.42) midWin += `<rect x="${wx}" y="${wy}" width="9" height="14" rx="2"/>`;
+      }
+    midNeon += `<path d="M${hb.x + 12} ${y + 16}H${hb.x + hb.w - 12}M${cx} ${y + 16}V${MH - 44}" stroke="${hb.trim}"/>`;
+    if (hb.sign) midSigns += `<text x="${cx}" y="${y + 80}" fill="${hb.trim}" style="--c:${hb.trim}">${hb.sign}</text>`;
+  }
+}
+
+/* Palms: tapered curved trunks, drooping fronds, crowns sway. */
+const PW = 1600, PH = 640;
+const palmsCfg = [
+  { x: 150, h: 560, lean: 42 },
+  { x: 290, h: 455, lean: -34 },
+  { x: 760, h: 600, lean: 56 },
+  { x: 1180, h: 515, lean: -48 },
+  { x: 1310, h: 420, lean: 26 },
+];
+const palms = palmsCfg.map((p, i) => {
+  const r = rng(100 + i);
+  const P0 = [p.x, PH], P2 = [p.x + p.lean, PH - p.h], P1 = [p.x - p.lean * 0.25, PH - p.h * 0.55];
+  const pt = (t: number) => [
+    (1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0],
+    (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1],
+  ];
+  const L: number[][] = [], R: number[][] = [];
+  const N = 16;
+  for (let k = 0; k <= N; k++) {
+    const t = k / N, a = pt(Math.max(0, t - 0.01)), b = pt(Math.min(1, t + 0.01));
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    const nx = -dy / len, ny = dx / len, w = 13 - 7 * t, c = pt(t);
+    L.push([c[0] + nx * w, c[1] + ny * w]);
+    R.push([c[0] - nx * w, c[1] - ny * w]);
+  }
+  const trunk = 'M' + [...L, ...R.reverse()].map(([a, b]) => `${f(a)} ${f(b)}`).join('L') + 'Z';
+  const [cx, cy] = P2;
+  let fronds = '';
+  for (const deg of [-178, -150, -122, -96, -66, -36, -8, 18, 160]) {
+    const a = (deg * Math.PI) / 180, Lf = p.h * 0.3 * (0.8 + r() * 0.35);
+    const tip = [cx + Math.cos(a) * Lf, cy + Math.sin(a) * Lf + Lf * 0.42];
+    const mx = cx + (tip[0] - cx) * 0.5, my = cy + (tip[1] - cy) * 0.5 - Lf * 0.28;
+    const dx = tip[0] - cx, dy = tip[1] - cy, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, w = Lf * 0.13;
+    fronds += `<path d="M${f(cx)} ${f(cy)}Q${f(mx + nx * w)} ${f(my + ny * w)} ${f(tip[0])} ${f(tip[1])}Q${f(mx - nx * w * 0.35)} ${f(my - ny * w * 0.35)} ${f(cx)} ${f(cy)}Z"/>`;
+  }
+  const nuts = [[-7, 6], [6, 8], [0, 12]].map(([dx, dy]) => `<circle cx="${f(cx + dx)}" cy="${f(cy + dy)}" r="6"/>`).join('');
+  return { trunk, fronds, nuts, cx: f(cx), cy: f(cy), delay: (i * 0.7).toFixed(1) };
+});
+
+/* Minimap city blocks */
+let blocks = '';
+{
+  const r = rng(55);
+  for (let y = -260; y < 1640; y += 64)
+    for (let x = 150; x < 760; x += 64) {
+      if (r() < 0.18) continue;
+      const w = 40 + r() * 14, h = 40 + r() * 14;
+      blocks += `<rect x="${f(x + 6)}" y="${f(y + 6)}" width="${f(w)}" height="${f(h)}" rx="5"/>`;
+    }
+}
+
+/* Clouds */
+const clouds = [
+  [120, 90, 1.0], [420, 60, 0.7], [760, 120, 1.2], [1120, 70, 0.9], [1420, 110, 0.8],
+].map(([x, y, s]) => {
+  const e = (dx: number, dy: number, rx: number, ry: number) => `<ellipse cx="${x + dx * s}" cy="${y + dy * s}" rx="${rx * s}" ry="${ry * s}"/>`;
+  return e(0, 0, 120, 16) + e(-40, -10, 60, 14) + e(50, -6, 70, 12) + e(10, 12, 150, 9);
+}).join('');
+---
+<div class="scene" data-world aria-hidden="true">
+  <div class="sky sky-sunset"></div>
+  <div class="sky sky-dusk"></div>
+  <div class="sky sky-night"></div>
+  <div class="stars"></div>
+  <div class="birds"><i></i><i></i><i></i></div>
+  <div class="sun" data-sun></div>
+  <svg class="clouds" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMid slice" set:html={clouds} />
+  <div class="sea">
+    <div class="sea-night"></div>
+    <div class="glint"></div>
+  </div>
+
+  <div class="layer far" data-layer="0.03">
+    {[0, 1].map(() => (
+      <svg class="tile" viewBox={`0 0 ${FW} ${FH}`} style={`aspect-ratio:${FW}/${FH}`}>
+        <g class="far-b" set:html={far} />
+        <g class="lit" set:html={farWin} />
+      </svg>
+    ))}
+  </div>
+
+  <div class="layer mid" data-layer="0.14">
+    {[0, 1].map(() => (
+      <svg class="tile" viewBox={`0 -90 ${MW} ${MH + 90}`} style={`aspect-ratio:${MW}/${MH + 90}`}>
+        <g set:html={mid} />
+        <g class="lit" set:html={midWin} />
+        <g class="neon" fill="none" stroke-linecap="round">
+          <g class="neon-glow" set:html={midNeon} />
+          <g class="neon-line" set:html={midNeon} />
+        </g>
+        <g class="signs" set:html={midSigns} />
+      </svg>
+    ))}
+  </div>
+
+  <div class="rail-wrap"><div class="rail" data-strip="0.6" data-period="60"></div></div>
+
+  <div class="layer palms" data-layer="0.38">
+    {[0, 1].map(() => (
+      <svg class="tile" viewBox={`0 0 ${PW} ${PH}`} style={`aspect-ratio:${PW}/${PH}`}>
+        {palms.map((p) => (
+          <g>
+            <path d={p.trunk} />
+            <g class="crown" style={`transform-origin:${p.cx}px ${p.cy}px;animation-delay:-${p.delay}s`}>
+              <Fragment set:html={p.fronds + p.nuts} />
+            </g>
+          </g>
+        ))}
+      </svg>
+    ))}
+  </div>
+
+  <div class="road">
+    <div class="lanes" data-strip="0.6" data-period="120"></div>
+  </div>
+
+  <div class="car" data-car>
+    <div class="car-body" data-car-body>
+      <svg viewBox="0 0 300 110" overflow="visible">
+        <defs>
+          <linearGradient id="beam" x1="0" x2="1">
+            <stop offset="0" stop-color="#fff3c4" stop-opacity=".85" />
+            <stop offset="1" stop-color="#fff3c4" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon class="beam" points="292,58 560,30 560,104" fill="url(#beam)" />
+        <ellipse cx="150" cy="100" rx="140" ry="8" fill="#000" opacity=".35" />
+        <path d="M12 72 L20 54 L84 47 L120 25 L196 23 L234 45 L284 51 Q297 55 295 70 L291 80 L14 82 Z" fill="#f4ecfb" />
+        <path d="M14 70 L292 66 L291 80 L14 82 Z" fill="#c9b6e6" />
+        <path d="M18 62 L290 58" stroke="#ff4f9a" stroke-width="4" />
+        <path d="M92 47 L123 29 L189 28 L215 46 Z" fill="#2a1450" />
+        <path d="M150 28 L148 47" stroke="#f4ecfb" stroke-width="5" />
+        <rect x="285" y="54" width="9" height="7" rx="2" fill="#fff3c4" />
+        <rect x="12" y="58" width="9" height="7" rx="2" fill="#ff3355" class="tail" />
+        <g class="wheel" data-wheel>
+          <circle cx="74" cy="82" r="20" fill="#14072a" />
+          <circle cx="74" cy="82" r="11" fill="#d7c6ef" />
+          <path d="M74 71V93M63 82H85M66 74l16 16M82 74 66 90" stroke="#14072a" stroke-width="3" />
+        </g>
+        <g class="wheel" data-wheel>
+          <circle cx="232" cy="82" r="20" fill="#14072a" />
+          <circle cx="232" cy="82" r="11" fill="#d7c6ef" />
+          <path d="M232 71V93M221 82H243M224 74l16 16M240 74 224 90" stroke="#14072a" stroke-width="3" />
+        </g>
+      </svg>
+      <span class="trail"><i></i><i></i><i></i></span>
+    </div>
+  </div>
+</div>
+
+<!-- HUD: decorative read-outs; the page content carries the real information. -->
+<div class="hud" aria-hidden="true">
+  <p class="objective" data-objective><b>Objective</b> <span data-objective-t>Scroll to start driving.</span></p>
+  <div class="loc" data-loc><span class="loc-k" data-loc-k></span><span class="loc-n" data-loc-n></span></div>
+  <div class="radar">
+    <svg viewBox="0 0 200 200" class="map">
+      <defs><clipPath id="radar-clip"><circle cx="100" cy="100" r="96" /></clipPath></defs>
+      <g clip-path="url(#radar-clip)">
+        <rect width="200" height="200" fill="#1a0b31" />
+        <g data-map>
+          <path d="M-300 -300H150C120 200 200 300 130 450S60 700 140 850S220 1100 120 1250L80 1700H-300Z" fill="#23307a" />
+          <path d="M150 -300C120 200 200 300 130 450S60 700 140 850S220 1100 120 1250L80 1700" fill="none" stroke="#f3c98b" stroke-width="22" opacity=".35" />
+          <path d="M150 -300C120 200 200 300 130 450S60 700 140 850S220 1100 120 1250L80 1700" fill="none" stroke="#ffb36b" stroke-width="5" opacity=".6" />
+          <g fill="rgb(255 255 255 / .09)" set:html={blocks} />
+          <path data-route d="M300 1350C380 1250 420 1150 340 1050S200 880 260 760S420 600 360 480S200 320 260 200S360 80 300 40" fill="none" stroke="#3b1f63" stroke-width="16" stroke-linecap="round" />
+          <path d="M300 1350C380 1250 420 1150 340 1050S200 880 260 760S420 600 360 480S200 320 260 200S360 80 300 40" fill="none" stroke="#e9d6f5" stroke-width="8" stroke-linecap="round" />
+          <path data-trail d="M300 1350C380 1250 420 1150 340 1050S200 880 260 760S420 600 360 480S200 320 260 200S360 80 300 40" fill="none" stroke="#ff4f9a" stroke-width="8" stroke-linecap="round" />
+          <g data-blips></g>
+        </g>
+        <circle cx="100" cy="100" r="96" fill="none" stroke="rgb(255 255 255 / .9)" stroke-width="5" />
+        <path data-player d="M100 88 L110 112 L100 106 L90 112 Z" fill="#fff" stroke="#14072a" stroke-width="2" />
+        <text x="100" y="22" text-anchor="middle" class="n">N</text>
+      </g>
+    </svg>
+    <p class="readout"><span data-clock>17:30</span><span><b data-speed>0</b> km/h</span></p>
+  </div>
+</div>
+
+<!-- Loading screen, shown once per visit. -->
+<div class="loading" data-loading hidden aria-hidden="true">
+  <img src="/lekka-sunset-1000.webp" alt="" width="1000" height="1333" />
+  <div class="loading-copy">
+    <p class="l-name">{person.name}</p>
+    <p class="l-tag">Exact books, closed fast.</p>
+  </div>
+  <div class="l-bar"><span>Loading Kuningan</span><i><b></b></i></div>
+  <p class="l-skip">Press any key or tap to skip</p>
+</div>
+<script is:inline>
+  (function () {
+    var el = document.querySelector('[data-loading]');
+    if (!el) return;
+    var seen = false;
+    try { seen = sessionStorage.getItem('loaded') === '1'; } catch (e) {}
+    if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+    el.hidden = false;
+    document.documentElement.classList.add('is-loading');
+    var done = function () {
+      if (!el.isConnected) return;
+      try { sessionStorage.setItem('loaded', '1'); } catch (e) {}
+      el.classList.add('out');
+      document.documentElement.classList.remove('is-loading');
+      setTimeout(function () { el.remove(); }, 700);
+      removeEventListener('keydown', done); removeEventListener('pointerdown', done);
+    };
+    setTimeout(done, 2100);
+    addEventListener('keydown', done); addEventListener('pointerdown', done);
+  })();
+</script>
+
+<script>
+  const root = document.documentElement;
+  const world = document.querySelector<HTMLElement>('[data-world]')!;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+  const layers = [...world.querySelectorAll<HTMLElement>('[data-layer]')].map((el) => ({ el, speed: Number(el.dataset.layer), w: 1 }));
+  const strips = [...world.querySelectorAll<HTMLElement>('[data-strip]')].map((el) => ({ el, speed: Number(el.dataset.strip), period: Number(el.dataset.period) }));
+  const sun = world.querySelector<HTMLElement>('[data-sun]')!;
+  const car = world.querySelector<HTMLElement>('[data-car-body]')!;
+  const wheels = [...world.querySelectorAll<SVGGElement>('[data-wheel]')];
+  const clocks = document.querySelectorAll<HTMLElement>('[data-clock]');
+  const speeds = document.querySelectorAll<HTMLElement>('[data-speed]');
+  const map = document.querySelector<SVGGElement>('[data-map]');
+  const route = document.querySelector<SVGPathElement>('[data-route]');
+  const trail = document.querySelector<SVGPathElement>('[data-trail]');
+  const player = document.querySelector<SVGPathElement>('[data-player]');
+  const blipsG = document.querySelector<SVGGElement>('[data-blips]');
+  const routeLen = route ? route.getTotalLength() : 0;
+  if (trail) trail.style.strokeDasharray = `${routeLen}`;
+
+  let maxScroll = 1, carW = 200, lastY = window.scrollY, vel = 0, facing = 1, running = false, lastNight = -1, lastMin = -1;
+
+  const zones = [...document.querySelectorAll<HTMLElement>('[data-zone]')];
+  const blips: SVGCircleElement[] = [];
+
+  function measure() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    layers.forEach((l) => { l.w = (l.el.firstElementChild as HTMLElement).getBoundingClientRect().width || 1; });
+    carW = car.getBoundingClientRect().width || 200;
+    if (route && blipsG) {
+      blipsG.innerHTML = '';
+      blips.length = 0;
+      zones.forEach((z) => {
+        const top = z.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4;
+        const pt = route.getPointAtLength(clamp(top / maxScroll) * routeLen);
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', String(pt.x)); c.setAttribute('cy', String(pt.y)); c.setAttribute('r', '13');
+        c.setAttribute('fill', z.dataset.blip || '#ffd166');
+        c.setAttribute('stroke', '#14072a'); c.setAttribute('stroke-width', '4');
+        blipsG.appendChild(c); blips.push(c);
+      });
+    }
+  }
+
+  function frame() {
+    const y = window.scrollY;
+    const dy = y - lastY;
+    lastY = y;
+    // A jump (restored scroll, keyboard End) is a teleport, not driving.
+    vel = vel * 0.86 + (Math.abs(dy) > 600 ? 0 : Math.abs(dy)) * 0.14;
+    const p = clamp(y / maxScroll);
+
+    const dusk = smooth(0.18, 0.55, p), night = smooth(0.5, 0.88, p);
+    if (Math.abs(night - lastNight) > 0.004 || p === 0 || p === 1) {
+      lastNight = night;
+      world.style.setProperty('--dusk', dusk.toFixed(3));
+      world.style.setProperty('--night', night.toFixed(3));
+    }
+    sun.style.transform = `translate3d(-50%, ${(smooth(0, 0.5, p) * 42).toFixed(2)}vh, 0)`;
+
+    if (!reduce) {
+      layers.forEach((l) => { l.el.style.transform = `translate3d(${(-((y * l.speed) % l.w)).toFixed(1)}px,0,0)`; });
+      strips.forEach((s) => { s.el.style.transform = `translate3d(${(-((y * s.speed) % s.period)).toFixed(1)}px,0,0)`; });
+      // Wheels turn by the distance the road moved: angle = distance / circumference.
+      const r = carW * (20 / 300);
+      const deg = ((y * 0.6) / (2 * Math.PI * r)) * 360;
+      wheels.forEach((w) => { w.style.transform = `rotate(${(deg % 360).toFixed(1)}deg)`; });
+      if (dy < -2) facing = -1; else if (dy > 2) facing = 1;
+      const spd = clamp(vel / 40);
+      car.style.transform = `scaleX(${facing}) rotate(${(-spd * 2.2).toFixed(2)}deg)`;
+      car.style.setProperty('--spd', spd.toFixed(2));
+    }
+
+    const mins = Math.round(17 * 60 + 30 + p * 280);
+    if (mins !== lastMin) {
+      lastMin = mins;
+      const t = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+      clocks.forEach((c) => (c.textContent = t));
+    }
+    const kmh = String(Math.min(199, Math.round(vel * 3.2)));
+    speeds.forEach((s) => { if (s.textContent !== kmh) s.textContent = kmh; });
+
+    if (route && map && player && trail) {
+      const at = p * routeLen;
+      const a = route.getPointAtLength(at), b = route.getPointAtLength(Math.min(routeLen, at + 2)), c0 = route.getPointAtLength(Math.max(0, at - 2));
+      map.setAttribute('transform', `translate(${(100 - a.x).toFixed(1)} ${(100 - a.y).toFixed(1)})`);
+      const ang = (Math.atan2(b.y - c0.y, b.x - c0.x) * 180) / Math.PI + 90;
+      player.setAttribute('transform', `rotate(${ang.toFixed(1)} 100 100)`);
+      trail.style.strokeDashoffset = `${(routeLen - at).toFixed(1)}`;
+    }
+
+    if (vel > 0.05) requestAnimationFrame(frame);
+    else { running = false; vel = 0; speeds.forEach((s) => (s.textContent = '0')); car.style.setProperty('--spd', '0'); }
+  }
+  function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+
+  measure();
+  vel = 0.06;
+  kick();
+  window.addEventListener('scroll', kick, { passive: true });
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { measure(); vel = 0.06; kick(); }, 150); });
+  window.addEventListener('load', () => { measure(); vel = 0.06; kick(); });
+  document.fonts?.ready.then(() => { measure(); });
+
+  /* Zones: area name card + objective when a new part of the page takes the screen. */
+  const loc = document.querySelector<HTMLElement>('[data-loc]');
+  const locK = document.querySelector<HTMLElement>('[data-loc-k]');
+  const locN = document.querySelector<HTMLElement>('[data-loc-n]');
+  const obj = document.querySelector<HTMLElement>('[data-objective]');
+  const objT = document.querySelector<HTMLElement>('[data-objective-t]');
+  let current: HTMLElement | null = null, locTimer = 0, objTimer = 0;
+  function enter(z: HTMLElement) {
+    if (current === z) return;
+    current = z;
+    const i = zones.indexOf(z);
+    if (blips[i]) blips[i].classList.add('seen');
+    if (loc && locK && locN) {
+      locK.textContent = z.dataset.zoneKicker || '';
+      locN.textContent = z.dataset.zone || '';
+      loc.classList.remove('show'); void loc.offsetWidth; loc.classList.add('show');
+      clearTimeout(locTimer); locTimer = window.setTimeout(() => loc.classList.remove('show'), 2800);
+    }
+    // The hero already says "Scroll to drive", so the first objective waits until the drive starts.
+    if (obj && objT && z.dataset.objective && !(i === 0 && window.scrollY < 200)) {
+      objT.textContent = z.dataset.objective;
+      obj.classList.remove('show'); void obj.offsetWidth; obj.classList.add('show');
+      clearTimeout(objTimer); objTimer = window.setTimeout(() => obj.classList.remove('show'), 4800);
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    const zio = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && enter(e.target as HTMLElement)), { rootMargin: '-45% 0px -50% 0px' });
+    zones.forEach((z) => zio.observe(z));
+
+    const rio = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach((el) => rio.observe(el));
+  } else {
+    document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in'));
+  }
+</script>
+
+<style is:global>
+  .scene {
+    --dusk: 0; --night: 0;
+    position: fixed; inset: 0 0 auto 0; height: 100vh; height: 100lvh; z-index: 0;
+    overflow: hidden; pointer-events: none; contain: strict;
+  }
+  .scene > * { position: absolute; }
+  .sky { inset: 0; }
+  .sky-sunset { background: linear-gradient(#3a1a6e 0%, #7d2f97 26%, #e0457f 46%, #ff8a5c 56%, #ffc77d 63%); }
+  .sky-dusk { background: linear-gradient(#170a44 0%, #43207a 32%, #a8357f 52%, #ff6b6b 63%); opacity: var(--dusk); }
+  .sky-night { background: linear-gradient(#05021a 0%, #120836 38%, #2d1259 56%, #5a1f6d 63%); opacity: var(--night); }
+  .stars {
+    inset: 0 0 40% 0; opacity: var(--night);
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 28% 8%, #fff 60%, transparent),
+      radial-gradient(1.5px 1.5px at 44% 26%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 61% 12%, #fff 60%, transparent),
+      radial-gradient(2px 2px at 77% 22%, #ffe 60%, transparent),
+      radial-gradient(1px 1px at 88% 6%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 6% 40%, #fff 60%, transparent),
+      radial-gradient(1.5px 1.5px at 36% 46%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 69% 38%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 94% 34%, #fff 60%, transparent);
+    animation: twinkle 3s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { to { filter: brightness(0.6); } }
+  .sun {
+    left: 64%; top: 30%; width: min(34vmin, 300px); aspect-ratio: 1; border-radius: 50%;
+    background: linear-gradient(#fff1b0 0%, #ffc36b 45%, #ff6f6f 100%);
+    box-shadow: 0 0 80px 20px rgb(255 160 110 / 0.45);
+    transform: translate3d(-50%, 0, 0);
+    -webkit-mask: linear-gradient(#000 55%, transparent 55% 59%, #000 59% 66%, transparent 66% 69%, #000 69% 76%, transparent 76% 78%, #000 78% 85%, transparent 85% 87%, #000 87%);
+            mask: linear-gradient(#000 55%, transparent 55% 59%, #000 59% 66%, transparent 66% 69%, #000 69% 76%, transparent 76% 78%, #000 78% 85%, transparent 85% 87%, #000 87%);
+  }
+  .clouds { left: -10%; top: 6%; width: 120%; height: 32%; fill: #ffa6bf; opacity: calc(0.55 - var(--night) * 0.35); animation: drift 90s linear infinite alternate; }
+  @keyframes drift { to { transform: translateX(8%); } }
+  .birds { left: 0; top: 18%; width: 100%; height: 10%; opacity: calc(1 - var(--night)); }
+  .birds i {
+    position: absolute; left: -5%; width: 18px; height: 8px;
+    border: 2px solid #3a1340; border-color: #3a1340 transparent transparent transparent; border-radius: 50% 50% 0 0;
+    animation: fly 26s linear infinite;
+  }
+  .birds i::after { content: ""; position: absolute; left: 14px; top: -2px; width: 18px; height: 8px; border: inherit; border-radius: inherit; border-color: inherit; }
+  .birds i:nth-child(2) { top: 30%; animation-delay: -9s; animation-duration: 31s; scale: 0.7; }
+  .birds i:nth-child(3) { top: 60%; animation-delay: -17s; scale: 0.85; }
+  @keyframes fly { to { transform: translateX(110vw) translateY(-20px); } }
+
+  .sea { left: 0; right: 0; top: 63%; bottom: 0; background: linear-gradient(#ff9a72 0%, #b84a86 14%, #5a2477 45%, #2a1050 100%); overflow: hidden; }
+  .sea-night { position: absolute; inset: 0; background: linear-gradient(#3b1563, #0d0628); opacity: var(--night); }
+  .glint {
+    position: absolute; left: 64%; top: 0; width: min(40vmin, 360px); height: 60%; translate: -50% 0;
+    background: repeating-linear-gradient(#ffe1a0 0 3px, transparent 3px 11px);
+    -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent);
+    opacity: calc(0.75 - var(--dusk) * 0.75); animation: glint 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes glint { to { background-position: 0 6px; scale: 1.08 1; } }
+
+  .layer { left: 0; display: flex; width: max-content; will-change: transform; }
+  .tile { display: block; height: 100%; width: auto; flex: none; overflow: visible; }
+  .far { bottom: 37%; height: 18%; fill: #4a2170; opacity: 0.9; }
+  .far .far-b { fill: color-mix(in srgb, #5b2a7e calc(100% - var(--night) * 60%), #1c0c3a); }
+  .lit { fill: #ffe0a0; opacity: calc(0.12 + var(--night) * 0.88); }
+  .mid { bottom: calc(max(13vh, 90px) + 3vh); height: 40%; }
+  .mid .tile > g:first-child { filter: brightness(calc(1 - var(--night) * 0.5)); }
+  .neon { opacity: calc(0.5 + var(--night) * 0.5); }
+  .neon-glow { stroke-width: 10; opacity: 0.25; }
+  .neon-line { stroke-width: 3.5; }
+  .signs text { font-family: var(--script); font-size: 40px; text-anchor: middle; filter: drop-shadow(0 0 6px var(--c)); opacity: calc(0.6 + var(--night) * 0.4); animation: flicker 6s linear infinite; }
+
+  .rail-wrap { left: 0; right: 0; bottom: max(13vh, 90px); height: 3vh; overflow: hidden; }
+  .rail {
+    position: absolute; inset: 0 -60px 0 0;
+    background:
+      linear-gradient(#e6d3f4, #e6d3f4) top / 100% 5px no-repeat,
+      linear-gradient(#e6d3f4, #e6d3f4) 0 45% / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, #cdb4e4 0 5px, transparent 5px 60px) bottom / 100% calc(100% - 5px) no-repeat;
+    filter: brightness(calc(1 - var(--night) * 0.55));
+  }
+  .palms { bottom: calc(max(13vh, 90px) - 1vh); height: 68%; fill: #1c0a2e; }
+  .crown { animation: sway 4.5s ease-in-out infinite alternate; }
+
+  .road {
+    left: 0; right: 0; bottom: 0; height: max(13vh, 90px); overflow: hidden;
+    background: linear-gradient(#ff4f9a 0 4px, #3a2352 4px 9px, #2a1840 9px, #180c2a);
+  }
+  .lanes {
+    position: absolute; left: 0; right: -120px; top: 52%; height: 5px;
+    background: repeating-linear-gradient(90deg, #ffd166 0 60px, transparent 60px 120px);
+    box-shadow: 0 0 calc(var(--night) * 10px) rgb(255 209 102 / 0.6);
+  }
+  .car { left: 9%; bottom: calc(max(13vh, 90px) * 0.22); width: clamp(150px, 17vw, 260px); }
+  .car-body { position: relative; transform-origin: 50% 80%; animation: idle 0.5s ease-in-out infinite alternate; }
+  .car-body svg { width: 100%; height: auto; overflow: visible; }
+  @keyframes idle { to { translate: 0 1.5px; } }
+  .wheel { transform-box: fill-box; transform-origin: center; }
+  .beam { opacity: calc(var(--night) * 0.9); }
+  .tail { filter: drop-shadow(0 0 calc(2px + var(--night) * 8px) #ff3355); }
+  .trail { position: absolute; right: 100%; top: 38%; width: 60%; height: 30%; opacity: var(--spd, 0); }
+  .trail i { display: block; height: 2px; margin: 6px 0; background: linear-gradient(90deg, transparent, #fff); border-radius: 2px; }
+  .trail i:nth-child(2) { width: 70%; margin-left: 30%; }
+
+  /* HUD */
+  .hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+  .objective {
+    position: absolute; top: 5.4rem; left: 50%; translate: -50% -12px; opacity: 0;
+    max-width: min(36rem, calc(100vw - 2rem)); padding: 0.55rem 1.1rem; border-radius: 999px;
+    background: rgb(14 5 30 / 0.82); border: 1px solid rgb(255 255 255 / 0.18);
+    font-size: 0.9375rem; color: #fff6ee; text-align: center;
+    transition: opacity 400ms, translate 500ms var(--ease);
+  }
+  .objective b { font-family: var(--display); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--yellow); margin-right: 0.35rem; }
+  .objective.show { opacity: 1; translate: -50% 0; }
+  .loc {
+    position: absolute; right: 2rem; bottom: 15.5rem; display: grid; justify-items: end; text-align: right;
+    opacity: 0; translate: 30px 0; transition: opacity 500ms, translate 600ms var(--ease);
+  }
+  .loc.show { opacity: 1; translate: 0 0; }
+  .loc-k { font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 #14072a; }
+  .loc-n { font-family: var(--script); font-size: clamp(2.4rem, 1.8rem + 2vw, 3.6rem); line-height: 1.05; color: #fff; text-shadow: 3px 3px 0 #14072a, 0 0 24px rgb(255 79 154 / 0.9); }
+  .radar { position: absolute; right: 1.5rem; bottom: 1.5rem; width: 9.5rem; }
+  .map { width: 100%; height: auto; filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5)); }
+  .map .n { font-family: var(--display); font-size: 18px; fill: #fff; }
+  .map [data-blips] circle { opacity: 0.55; }
+  .map [data-blips] circle.seen { opacity: 1; }
+  .readout { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgb(14 5 30 / 0.85); font-family: var(--mono); font-size: 0.8125rem; color: #fff; }
+  .readout b { font-weight: 500; color: var(--yellow); }
+  @media (max-width: 1199px) {
+    .radar { display: none; }
+    .loc { right: 1rem; bottom: 7rem; }
+  }
+  @media (max-width: 640px) {
+    .objective { top: 4.9rem; padding: 0.35rem 0.8rem; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .loc { bottom: 6rem; }
+    .loc-n { font-size: 2.2rem; }
+    .car { left: 4%; }
+    .sun { left: 72%; }
+    .glint { left: 72%; }
+  }
+
+  /* Loading screen */
+  .loading { position: fixed; inset: 0; z-index: 100; background: #120726; overflow: hidden; transition: opacity 600ms var(--ease), transform 700ms var(--ease); }
+  .loading[hidden] { display: none; }
+  .loading.out { opacity: 0; transform: scale(1.06); }
+  .loading img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: kenburns 4s ease-out forwards; }
+  @keyframes kenburns { from { transform: scale(1.12); } }
+  .loading::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(18 7 38 / 0.9) 0%, rgb(18 7 38 / 0.2) 55%, transparent), linear-gradient(transparent 60%, rgb(18 7 38 / 0.85)); }
+  .loading-copy { position: absolute; z-index: 1; left: clamp(1.25rem, 5vw, 4rem); top: 50%; translate: 0 -50%; max-width: 32rem; }
+  .l-name { font-family: var(--display); font-size: clamp(2.6rem, 1.5rem + 5vw, 5.5rem); line-height: 0.95; text-transform: uppercase; color: #fff; text-shadow: 5px 5px 0 var(--pink-d); animation: slide-in 700ms var(--ease) both; }
+  .l-tag { font-family: var(--script); font-size: clamp(2rem, 1.4rem + 2.5vw, 3.4rem); color: var(--yellow); text-shadow: 0 0 20px rgb(255 209 102 / 0.6); margin-top: 0.4rem; animation: slide-in 700ms var(--ease) 200ms both; }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(-60px) skewX(-8deg); } }
+  .l-bar { position: absolute; z-index: 1; right: clamp(1.25rem, 5vw, 4rem); bottom: 3rem; display: grid; gap: 0.5rem; width: min(18rem, 60vw); font-family: var(--display); letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.875rem; color: #fff; text-align: right; }
+  .l-bar i { display: block; height: 6px; border-radius: 6px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+  .l-bar b { display: block; height: 100%; background: var(--pink); transform-origin: left; animation: load 1.9s var(--ease) forwards; }
+  @keyframes load { from { transform: scaleX(0); } }
+  .l-skip { position: absolute; z-index: 1; left: clamp(1.25rem, 5vw, 4rem); bottom: 3rem; font-size: 0.8125rem; color: rgb(255 255 255 / 0.7); }
+  .is-loading body { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crown, .clouds, .birds i, .glint, .stars, .signs text, .car-body { animation: none !important; }
+    .loc, .objective { transition: none; }
+  }
+</style>

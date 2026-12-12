@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import World from '../components/World.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Drive from '../components/Drive.astro';
+import Services from '../components/Services.astro';
+import Automation from '../components/Automation.astro';
+import Work from '../components/Work.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import StructuredData from '../components/StructuredData.astro';
+import '../styles/world.css';
+
+// Billboards restate facts already on the page (site.ts); add nothing here that isn't there.
+---
+<Base
+  title="Lekka Audisy Ramadhana · Accountant in Kuningan, West Java"
+  description="Finance and accounting professional in Kuningan, Indonesia. Bookkeeping, tax, financial reporting and budgeting for small businesses, and open to remote finance roles. 6+ years, with routine work automated in Excel and Python."
+  bodyClass="world"
+  themeColor="#3a1a6e"
+>
+  <StructuredData slot="head" />
+  <World />
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Drive to="Service Strip" dist="1 km" />
+    <Services />
+    <Drive billboard={{ big: '1-day close', small: 'once stock counts are in', tone: 'var(--teal)' }} />
+    <Automation />
+    <Drive to="Case Files" dist="2 km" />
+    <Work />
+    <Drive billboard={{ big: '3 entities, one set of books', small: 'consolidated every month', tone: 'var(--pink)' }} />
+    <Experience />
+    <Drive to="Harbor Point" dist="500 m" />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

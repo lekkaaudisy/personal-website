@@ -1,0 +1,62 @@
+---
+// A stretch of open road between two parts of the page: the page goes see-through here so the
+// drive scene shows, with a roadside sign or billboard sliding past.
+interface Props { to?: string; dist?: string; billboard?: { big: string; small: string; tone?: string } }
+const { to, dist = '1 km', billboard } = Astro.props;
+---
+<div class="drive" aria-hidden="true">
+  {billboard ? (
+    <div class="bb" style={`--tone:${billboard.tone ?? 'var(--pink)'}`} data-reveal="right">
+      <div class="bb-face">
+        <span class="bb-big">{billboard.big}</span>
+        <span class="bb-small">{billboard.small}</span>
+      </div>
+      <span class="bb-legs"><i></i><i></i></span>
+    </div>
+  ) : (
+    <div class="sign" data-reveal="left">
+      <div class="sign-face">
+        <span class="sign-k">Next exit</span>
+        <span class="sign-n">{to}</span>
+        <span class="sign-d"><span class="arr">↗</span> {dist}</span>
+      </div>
+      <span class="post"></span>
+    </div>
+  )}
+</div>
+
+<style>
+  .drive { position: relative; height: clamp(16rem, 48vh, 30rem); display: grid; align-items: center; overflow: hidden; }
+  .sign { justify-self: end; margin-right: clamp(1rem, 12vw, 14rem); display: grid; justify-items: center; }
+  .sign-face {
+    display: grid; gap: 0.15rem; padding: 0.9rem 1.4rem 1rem; min-width: 15rem;
+    background: #0f6d52; color: #fff; border-radius: 10px;
+    box-shadow: inset 0 0 0 3px #0f6d52, inset 0 0 0 5px #fff, 0 20px 40px -18px rgb(0 0 0 / 0.8);
+    rotate: -2deg; animation: sign-swing 3.5s ease-in-out infinite alternate;
+  }
+  @keyframes sign-swing { to { rotate: 1.5deg; } }
+  .sign-k { font-family: var(--display); font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.85; }
+  .sign-n { font-family: var(--display); font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.6rem); line-height: 1; text-transform: uppercase; }
+  .sign-d { font-family: var(--display); font-size: 1.1rem; letter-spacing: 0.08em; color: var(--yellow); }
+  .arr { display: inline-block; }
+  .post { width: 10px; height: 8rem; background: linear-gradient(90deg, #8a8fa0, #d9dbe4, #8a8fa0); }
+
+  .bb { justify-self: start; margin-left: clamp(1rem, 14vw, 16rem); display: grid; justify-items: center; }
+  .bb-face {
+    display: grid; gap: 0.2rem; padding: 1.2rem 1.8rem 1.3rem; max-width: min(30rem, 86vw);
+    background: #fff6ee; color: #1a0b31; border-radius: 6px;
+    border-bottom: 10px solid var(--tone);
+    box-shadow: 0 0 0 6px #2a1450, 0 30px 50px -20px rgb(0 0 0 / 0.8), 0 -10px 40px -10px rgb(255 230 160 / calc(var(--night, 0) * 0.6));
+  }
+  .bb-big { font-family: var(--display); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 0.95; text-transform: uppercase; }
+  .bb-small { font-family: var(--script); font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); color: var(--tone); }
+  .bb-legs { display: flex; gap: 8rem; }
+  .bb-legs i { width: 12px; height: 7rem; background: #2a1450; }
+
+  @media (max-width: 640px) {
+    .sign { margin-right: 1.25rem; }
+    .bb { margin-left: 1.25rem; }
+    .bb-legs { gap: 5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sign-face { animation: none; } }
+</style>

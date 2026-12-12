@@ -1,0 +1,79 @@
+---
+import Icon from './Icon.astro';
+import { person } from '../data/site';
+const channels = [
+  { label: 'WhatsApp', value: person.phoneDisplay, href: person.whatsapp, external: true, icon: 'chat', c: '#2de27a' },
+  { label: 'Email', value: person.email, href: `mailto:${person.email}`, external: false, icon: 'mail', c: 'var(--teal)' },
+  { label: 'LinkedIn', value: person.linkedinDisplay, href: person.linkedin, external: true, icon: 'profile', c: 'var(--pink)' },
+] as const;
+---
+<section class="section contact" id="contact" aria-labelledby="contact-title"
+  data-zone="Harbor Point" data-zone-kicker="Contact" data-objective="Get in touch." data-blip="#2de27a">
+  <div class="wrap grid">
+    <div class="copy" data-reveal="left">
+      <p class="zone-tag" style="--c:#2de27a">Contact</p>
+      <h2 id="contact-title">Let’s talk <span class="neon-s">numbers.</span></h2>
+      <p class="sub">Whether you run a business in Kuningan or you’re hiring for a remote finance role, send me a message on WhatsApp, by email or on LinkedIn.</p>
+      <p class="where"><Icon name="pin" /> {person.location} · <span class="num">{person.timezoneLabel}</span></p>
+    </div>
+
+    <div class="cphone" data-reveal="right">
+      <div class="cp-top" aria-hidden="true"><span data-clock>22:10</span><span class="notch"></span><span>▮▮▮</span></div>
+      <p class="cp-h" aria-hidden="true">Contacts</p>
+      <ul class="channels">
+        {channels.map((c) => (
+          <li>
+            <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined} style={`--c:${c.c}`}>
+              <span class="ch-i" aria-hidden="true"><Icon name={c.icon} /></span>
+              <span class="ch-t">
+                <span class="ch-l">{c.label}</span>
+                <span class="ch-v">{c.value}</span>
+              </span>
+              <span class="call" aria-hidden="true">›</span>
+              {c.external && <span class="visually-hidden"> (opens in a new tab)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact { padding-bottom: clamp(4rem, 3rem + 4vw, 7rem); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 24rem); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  h2 { font-size: var(--step-4); text-shadow: 5px 5px 0 var(--pink-d); }
+  .neon-s {
+    display: block; font-family: var(--script); text-transform: none; letter-spacing: 0; font-size: 0.85em; line-height: 1.1; color: #fff;
+    text-shadow: 0 0 8px #2de27a, 0 0 24px #2de27a, 0 0 48px rgb(45 226 122 / 0.6), 3px 3px 0 #14072a; rotate: -4deg;
+  }
+  .copy.is-in .neon-s { animation: flicker 7s linear 0.5s infinite; }
+  .sub { margin-top: 1.5rem; max-width: 34rem; font-size: var(--step-1); color: var(--ink); text-shadow: 0 2px 12px rgb(20 7 42 / 0.9); }
+  .where { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; color: var(--ink-2); }
+  .where :global(svg) { width: 1.2rem; height: 1.2rem; color: var(--pink); }
+
+  .cphone {
+    padding: 0.8rem 0.9rem 1.4rem; border-radius: 2.4rem;
+    background: linear-gradient(160deg, #2b1252, #12062a); border: 3px solid #3d2470;
+    box-shadow: 0 40px 70px -25px rgb(0 0 0 / 0.85), inset 0 0 0 2px #0b0418, 0 0 60px -10px rgb(45 226 200 / 0.35);
+  }
+  .cp-top { display: flex; justify-content: space-between; align-items: center; padding: 0.2rem 1rem 0.4rem; font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); }
+  .notch { width: 5rem; height: 1.2rem; border-radius: 999px; background: #0b0418; }
+  .cp-h { font-family: var(--script); font-size: 2.2rem; color: var(--yellow); padding: 0.3rem 0.7rem 0.6rem; }
+  .channels { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .channels a {
+    display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 0.9rem; border-radius: 1.2rem;
+    background: rgb(255 255 255 / 0.06); border: 1px solid var(--line); color: #fff; text-decoration: none;
+    transition: background-color 200ms, transform 250ms var(--spring);
+  }
+  .channels a:hover { background: rgb(255 255 255 / 0.13); transform: translateX(6px); color: #fff; }
+  .ch-i { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.9rem; background: var(--c); color: #14072a; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.2); }
+  .ch-i :global(svg) { width: 1.5rem; height: 1.5rem; }
+  .ch-t { display: grid; min-width: 0; }
+  .ch-l { font-family: var(--display); letter-spacing: 0.08em; text-transform: uppercase; font-size: 1.05rem; }
+  .ch-v { font-size: 0.875rem; color: var(--ink-2); overflow-wrap: anywhere; }
+  .call { margin-left: auto; font-size: 1.8rem; line-height: 1; color: var(--c); }
+
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .cphone { max-width: 26rem; } }
+  @media (prefers-reduced-motion: reduce) { .copy.is-in .neon-s { animation: none; } }
+</style>
