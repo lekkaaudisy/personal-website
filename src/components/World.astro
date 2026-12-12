@@ -553,9 +553,16 @@ const clouds = [
     .loc { right: 1rem; bottom: 7rem; }
   }
   @media (max-width: 640px) {
-    .loc-o { font-size: 0.75rem; max-width: 16rem; }
-    .loc { bottom: 6rem; }
-    .loc-n { font-size: 2.2rem; }
+    /* On phones the cards fill the width, so the area card becomes a backed notification under the nav. */
+    .loc {
+      top: 4.6rem; bottom: auto; left: 0.75rem; right: 0.75rem; translate: 0 -12px;
+      justify-items: start; text-align: left; padding: 0.55rem 0.9rem 0.7rem; border-radius: 14px;
+      background: rgb(14 5 30 / 0.94); border: 1px solid rgb(255 255 255 / 0.16); border-left: 4px solid var(--pink);
+      box-shadow: 0 16px 30px -12px rgb(0 0 0 / 0.7);
+    }
+    .loc-k { font-size: 0.75rem; }
+    .loc-n { font-size: 1.9rem; text-shadow: 2px 2px 0 #14072a, 0 0 18px rgb(255 79 154 / 0.8); }
+    .loc-o { margin-top: 0.2rem; padding: 0; max-width: none; background: none; border: 0; font-size: 0.8125rem; }
     .car { left: 4%; }
     .sun { left: 72%; }
     .glint { left: 72%; }
